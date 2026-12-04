@@ -27,6 +27,7 @@ button.half{width:49%}
 .big small{font-size:22px;color:var(--mut);font-weight:500}
 .acc{--bg:#000;--fg:#fff;--mut:#e6e6e6;--card:#141414;--bd:#fff;--ac:#ffd400;--acbg:#2b2b00;--wa:#ffb000;--wabg:#2b1c00;--er:#ff8a8a;--erbg:#330000}
 .acc{font-size:20px}.acc .tv{font-size:26px}.acc .tl{font-size:16px}.acc button.act,.acc button.sec{font-size:20px;padding:16px}.acc select,.acc input[type=date],.acc input[type=number]{font-size:20px}.acc .note{font-size:16px}.acc th,.acc td{font-size:17px}
+button:disabled{opacity:.4;cursor:default}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
 .tile{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:8px 6px;text-align:center}
 .tl{font-size:12px;color:var(--mut)}
@@ -103,6 +104,12 @@ li{margin-bottom:8px}
 <div class="tile"><div class="tl">Cliques</div><div class="tv" id="tE">0</div></div>
 <div class="tile"><div class="tl">Situação</div><div class="tv" id="tS">Faltam 19</div></div>
 </div>
+<div class="row" style="margin-top:8px;gap:6px">
+<button class="sec" id="bM" style="margin-top:0;width:32%">Corrigir -1</button>
+<button class="sec" id="bP" style="margin-top:0;width:32%">Corrigir +1</button>
+<button class="sec" id="bRst" style="margin-top:0;width:32%">Zerar</button>
+</div>
+<div class="note" style="text-align:center;margin-top:6px">Perdeu a conta? Toque em Zerar, gire o seletor da caneta de volta ao zero e comece de novo. Os botões Corrigir ajustam a contagem na tela em 1 clique. Eles só funcionam com o microfone ligado.</div>
 <div class="note" style="text-align:center;margin-top:6px">Um giro completo do seletor equivale a 1 mg. A janela acima é só uma estimativa pelo som, não é o contador da caneta. Quem confirma a dose é o contador real.</div>
 <div class="st" id="status">Pronto.</div>
 <canvas id="cv" width="600" height="240"></canvas>
@@ -366,6 +373,7 @@ kIn.addEventListener('input',function(){
 $('kv').textContent=kIn.value;
 if(run&&!live)reanalyse();
 });
+function setCtl(on){['bRst','bM','bP'].forEach(function(id){$(id).disabled=!on})}
 function status(t){$('status').textContent=t}
 
 function reanalyse(){
@@ -401,17 +409,20 @@ var proc=ctx.createScriptProcessor(2048,1,1);
 var mute=ctx.createGain();mute.gain.value=0;
 var refr=soundOn()?0.35:0.06;
 var d=new Detector(ctx.sampleRate,parseFloat(kIn.value),refr);
-var chunks=[],total=0,t0=Date.now();
+var chunks=[],total=0,t0=Date.now(),adj=0;
 live={stream:stream,ctx:ctx,proc:proc,src:src,chunks:chunks,refr:refr};
+live.reset=function(){chunks.length=0;total=0;adj=0;d=new Detector(ctx.sampleRate,parseFloat(kIn.value),refr);det=d;counted=0;setBig();status('Contagem zerada. Volte o seletor da caneta ao zero e comece de novo.')};
+live.adjust=function(n){if(counted+n<0)return;adj+=n;counted+=n;setBig()};
+setCtl(true);
 det=d;counted=0;setBig();
 $('resCard').classList.add('hide');
 proc.onaudioprocess=function(ev){
 var inp=ev.inputBuffer.getChannelData(0);
 var copy=new Float32Array(inp);
 chunks.push(copy);total+=copy.length;
-var before=d.peaks.length;
+var before=counted;
 d.push(copy);
-counted=d.peaks.length;
+counted=d.peaks.length+adj;
 if(d.blk<d.warm)status('Ouvindo o ambiente... fique em silêncio.');
 else status('Pode girar o seletor, devagar.');
 if(counted!==before){setBig();
@@ -429,7 +440,7 @@ showErr('O microfone foi negado ou está bloqueado aqui. Este visualizador pode 
 });
 
 function stopLive(){
-var l=live;if(!l)return;live=null;
+var l=live;if(!l)return;live=null;setCtl(false);
 try{l.proc.disconnect();l.src.disconnect()}catch(e){}
 try{l.stream.getTracks().forEach(function(t){t.stop()})}catch(e){}
 var tot=0;l.chunks.forEach(function(c){tot+=c.length});
@@ -672,6 +683,10 @@ try{var AC=window.AudioContext||window.webkitAudioContext,c=new AC();c.resume();
 clickBeep(c);setTimeout(function(){clickBeep(c)},300);setTimeout(function(){targetSound(c)},700);
 setTimeout(function(){try{c.close()}catch(e){}},1500)}catch(e){}
 });
+$('bRst').addEventListener('click',function(){if(live)live.reset()});
+$('bM').addEventListener('click',function(){if(live)live.adjust(-1)});
+$('bP').addEventListener('click',function(){if(live)live.adjust(1)});
+setCtl(false);
 var ui=lsGet('sc_ui',{});
 if(ui.acc){$('acc').checked=true;document.body.classList.add('acc')}
 if(ui.beep===false)$('sBeep').checked=false;
