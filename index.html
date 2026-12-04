@@ -76,6 +76,8 @@ li{margin-bottom:8px}
 </select>
 <label style="display:flex;gap:10px;align-items:center;color:var(--fg);margin-top:12px"><input type="checkbox" id="sBeep" checked style="width:22px;height:22px"> Bip a cada clique (gira mais devagar: até 3 cliques por segundo)</label>
 <label style="display:flex;gap:10px;align-items:center;color:var(--fg)"><input type="checkbox" id="sVoice" checked style="width:22px;height:22px"> Voz ao parar: diz quantos cliques contou</label>
+<button class="sec" id="btnSnd">Testar o som agora</button>
+<div class="note">Se não ouvir nada: tire o iPhone do modo silencioso (botão lateral) e aumente o volume.</div>
 <label for="k">Limiar de detecção: <b id="kv">6</b>x o ruído (menor = mais sensível)</label>
 <input type="range" id="k" min="2" max="20" step="0.5" value="6">
 </div>
@@ -273,13 +275,13 @@ function soundOn(){return $('sBeep')&&$('sBeep').checked}
 function clickBeep(ctx){
 try{var o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime;
 o.type='sine';o.frequency.value=1000;
-g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.12,t+0.005);g.gain.linearRampToValueAtTime(0,t+0.045);
-o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+0.05)}catch(e){}
+g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.6,t+0.005);g.gain.linearRampToValueAtTime(0.6,t+0.05);g.gain.linearRampToValueAtTime(0,t+0.075);
+o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+0.09)}catch(e){}
 }
 function targetSound(ctx){
 try{var o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime;
 o.type='sine';o.frequency.setValueAtTime(900,t);o.frequency.linearRampToValueAtTime(1500,t+0.18);
-g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.18,t+0.01);g.gain.linearRampToValueAtTime(0,t+0.2);
+g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.7,t+0.01);g.gain.linearRampToValueAtTime(0.7,t+0.17);g.gain.linearRampToValueAtTime(0,t+0.2);
 o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+0.22)}catch(e){}
 }
 function speakEnd(){
@@ -388,9 +390,11 @@ if(live){stopLive();return}
 liveErr.classList.add('hide');
 if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
 showErr('Este navegador ou visualizador não libera o microfone. Use a opção de gravação abaixo, ou abra a página em um endereço https próprio no navegador.');return}
+var AC0=window.AudioContext||window.webkitAudioContext,ctx0=null;
+try{ctx0=new AC0();ctx0.resume();var sb=ctx0.createBuffer(1,1,22050),ss=ctx0.createBufferSource();ss.buffer=sb;ss.connect(ctx0.destination);ss.start(0)}catch(e){}
 navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1}}).then(function(stream){
 var AC=window.AudioContext||window.webkitAudioContext;
-var ctx=new AC();
+var ctx=ctx0||new AC();
 if(ctx.state==='suspended'&&ctx.resume)ctx.resume();
 var src=ctx.createMediaStreamSource(stream);
 var proc=ctx.createScriptProcessor(2048,1,1);
@@ -419,6 +423,7 @@ src.connect(proc);proc.connect(mute);mute.connect(ctx.destination);
 $('btnLive').textContent='Parar';
 (function loop(){if(!live)return;draw(det,true);requestAnimationFrame(loop)})();
 }).catch(function(){
+try{if(ctx0)ctx0.close()}catch(e){}
 showErr('O microfone foi negado ou está bloqueado aqui. Este visualizador pode bloquear o microfone ao vivo. Use a opção de gravação abaixo (grave no app Gravador do celular e escolha o arquivo) ou abra a página em um endereço https próprio.');
 });
 });
@@ -661,6 +666,11 @@ var b=$('cadClear');
 if(b.dataset.arm==='1'){lsSet(CK,{});renderCad();$('sumT').classList.add('hide');$('sumC').classList.add('hide');b.textContent='Apagar todos os dados da caderneta';b.dataset.arm='0';return}
 b.dataset.arm='1';b.textContent='Toque de novo para apagar tudo';
 setTimeout(function(){b.dataset.arm='0';b.textContent='Apagar todos os dados da caderneta'},3000);
+});
+$('btnSnd').addEventListener('click',function(){
+try{var AC=window.AudioContext||window.webkitAudioContext,c=new AC();c.resume();
+clickBeep(c);setTimeout(function(){clickBeep(c)},300);setTimeout(function(){targetSound(c)},700);
+setTimeout(function(){try{c.close()}catch(e){}},1500)}catch(e){}
 });
 var ui=lsGet('sc_ui',{});
 if(ui.acc){$('acc').checked=true;document.body.classList.add('acc')}
