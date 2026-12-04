@@ -25,6 +25,8 @@ button.sec{width:100%;padding:11px;border-radius:10px;border:1px solid var(--bd)
 button.half{width:49%}
 .big{font-size:54px;font-weight:700;text-align:center;line-height:1.1;margin:6px 0}
 .big small{font-size:22px;color:var(--mut);font-weight:500}
+.acc{--bg:#000;--fg:#fff;--mut:#e6e6e6;--card:#141414;--bd:#fff;--ac:#ffd400;--acbg:#2b2b00;--wa:#ffb000;--wabg:#2b1c00;--er:#ff8a8a;--erbg:#330000}
+.acc{font-size:20px}.acc .tv{font-size:26px}.acc .tl{font-size:16px}.acc button.act,.acc button.sec{font-size:20px;padding:16px}.acc select,.acc input[type=date],.acc input[type=number]{font-size:20px}.acc .note{font-size:16px}.acc th,.acc td{font-size:17px}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
 .tile{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:8px 6px;text-align:center}
 .tl{font-size:12px;color:var(--mut)}
@@ -55,6 +57,7 @@ li{margin-bottom:8px}
 <h1>Cliques e caderneta (teste)</h1>
 <p class="sub">Protótipo para avaliar a contagem do clique pelo som e uma caderneta do paciente. Não é um produto e não é aprovado por nenhuma empresa ou autoridade. Os dados ficam só neste aparelho.</p>
 
+<label style="display:flex;gap:10px;align-items:center;margin:10px 0;color:var(--fg)"><input type="checkbox" id="acc" style="width:22px;height:22px"> Modo acessível: letras grandes e alto contraste</label>
 <div class="tabs" id="tabs">
 <button data-t="teste" class="on">Teste</button>
 <button data-t="caderneta">Caderneta</button>
@@ -71,6 +74,8 @@ li{margin-bottom:8px}
 <option value="37" data-mg="0,5">0,5 mg (37 cliques)</option>
 <option value="75" data-mg="1">1 mg (giro completo, ~75 cliques)</option>
 </select>
+<label style="display:flex;gap:10px;align-items:center;color:var(--fg);margin-top:12px"><input type="checkbox" id="sBeep" checked style="width:22px;height:22px"> Bip a cada clique (gira mais devagar: até 3 cliques por segundo)</label>
+<label style="display:flex;gap:10px;align-items:center;color:var(--fg)"><input type="checkbox" id="sVoice" checked style="width:22px;height:22px"> Voz ao parar: diz quantos cliques contou</label>
 <label for="k">Limiar de detecção: <b id="kv">6</b>x o ruído (menor = mais sensível)</label>
 <input type="range" id="k" min="2" max="20" step="0.5" value="6">
 </div>
@@ -264,8 +269,27 @@ var b=e.target.closest('button');if(!b)return;
 ['teste','caderneta','passos','quadro','lembrete'].forEach(function(n){$('t-'+n).classList.toggle('hide',n!==b.dataset.t)});
 });
 
-function Detector(sr,k){
-this.sr=sr;this.k=k;this.B=Math.max(32,Math.round(sr*0.002));
+function soundOn(){return $('sBeep')&&$('sBeep').checked}
+function clickBeep(ctx){
+try{var o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime;
+o.type='sine';o.frequency.value=1000;
+g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.12,t+0.005);g.gain.linearRampToValueAtTime(0,t+0.045);
+o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+0.05)}catch(e){}
+}
+function targetSound(ctx){
+try{var o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime;
+o.type='sine';o.frequency.setValueAtTime(900,t);o.frequency.linearRampToValueAtTime(1500,t+0.18);
+g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.18,t+0.01);g.gain.linearRampToValueAtTime(0,t+0.2);
+o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+0.22)}catch(e){}
+}
+function speakEnd(){
+try{if(!$('sVoice').checked||!window.speechSynthesis)return;
+var msg=counted+(counted===1?' clique contado. ':' cliques contados. ')+'Confira no contador da caneta.';
+var u=new SpeechSynthesisUtterance(msg);u.lang='pt-BR';u.rate=0.95;
+window.speechSynthesis.cancel();window.speechSynthesis.speak(u)}catch(e){}
+}
+function Detector(sr,k,refr){
+this.refr=refr||0.06;this.sr=sr;this.k=k;this.B=Math.max(32,Math.round(sr*0.002));
 this.prev=0;this.acc=0;this.n=0;this.blk=0;this.nf=0;this.warm=150;this.last=-1e9;this.wsum=0;
 this.env=[];this.thr=[];this.peaks=[];
 }
@@ -282,7 +306,7 @@ var b=this.blk++;this.env.push(e);
 if(b<this.warm){this.wsum+=e;this.nf=this.wsum/(b+1);this.thr.push(0);return 0}
 var th=Math.max(this.nf*this.k,0.0015);this.thr.push(th);
 var t=b*this.B/this.sr;
-if(e>th&&t-this.last>0.06){this.peaks.push(b);this.last=t;return 1}
+if(e>th&&t-this.last>this.refr){this.peaks.push(b);this.last=t;return 1}
 if(e<th){this.nf+=(Math.min(e,this.nf*1.5)-this.nf)*0.01}
 return 0;
 };
@@ -343,7 +367,7 @@ if(run&&!live)reanalyse();
 function status(t){$('status').textContent=t}
 
 function reanalyse(){
-var d=new Detector(run.sr,parseFloat(kIn.value));
+var d=new Detector(run.sr,parseFloat(kIn.value),run.refr);
 d.push(run.samples);
 det=d;counted=d.peaks.length;setBig();draw(det,false);showRes();
 }
@@ -371,9 +395,10 @@ if(ctx.state==='suspended'&&ctx.resume)ctx.resume();
 var src=ctx.createMediaStreamSource(stream);
 var proc=ctx.createScriptProcessor(2048,1,1);
 var mute=ctx.createGain();mute.gain.value=0;
-var d=new Detector(ctx.sampleRate,parseFloat(kIn.value));
+var refr=soundOn()?0.35:0.06;
+var d=new Detector(ctx.sampleRate,parseFloat(kIn.value),refr);
 var chunks=[],total=0,t0=Date.now();
-live={stream:stream,ctx:ctx,proc:proc,src:src,chunks:chunks};
+live={stream:stream,ctx:ctx,proc:proc,src:src,chunks:chunks,refr:refr};
 det=d;counted=0;setBig();
 $('resCard').classList.add('hide');
 proc.onaudioprocess=function(ev){
@@ -385,7 +410,9 @@ d.push(copy);
 counted=d.peaks.length;
 if(d.blk<d.warm)status('Ouvindo o ambiente... fique em silêncio.');
 else status('Pode girar o seletor, devagar.');
-if(counted!==before){setBig();if(counted===target&&navigator.vibrate){try{navigator.vibrate(200)}catch(e){}}}
+if(counted!==before){setBig();
+if(soundOn()){if(counted===target)targetSound(ctx);else if(counted<target)clickBeep(ctx)}
+if(counted===target&&navigator.vibrate){try{navigator.vibrate(200)}catch(e){}}}
 if(total>ctx.sampleRate*90)stopLive();
 };
 src.connect(proc);proc.connect(mute);mute.connect(ctx.destination);
@@ -402,10 +429,11 @@ try{l.proc.disconnect();l.src.disconnect()}catch(e){}
 try{l.stream.getTracks().forEach(function(t){t.stop()})}catch(e){}
 var tot=0;l.chunks.forEach(function(c){tot+=c.length});
 var all=new Float32Array(tot),o=0;l.chunks.forEach(function(c){all.set(c,o);o+=c.length});
-run={samples:all,sr:l.ctx.sampleRate};
+run={samples:all,sr:l.ctx.sampleRate,refr:l.refr};
 try{l.ctx.close()}catch(e){}
 $('btnLive').textContent='Microfone ao vivo: iniciar';
 status('Parado. Mexa no limiar para reanalisar esta gravação.');
+speakEnd();
 reanalyse();
 }
 
@@ -420,7 +448,7 @@ var AC=window.AudioContext||window.webkitAudioContext;
 var ctx=new AC();
 var done=function(buf){
 var x=buf.getChannelData(0);
-run={samples:new Float32Array(x),sr:buf.sampleRate};
+run={samples:new Float32Array(x),sr:buf.sampleRate,refr:0.06};
 try{ctx.close()}catch(e){}
 status('Arquivo analisado: '+Math.round(buf.duration)+' s. Mexa no limiar para reanalisar.');
 reanalyse();
@@ -441,7 +469,7 @@ var real=parseInt($('real').value,10);
 if(!real){$('calTxt').textContent='Informe o número real de cliques.';return}
 var good=[];
 for(var k=2;k<=20;k+=0.5){
-var d=new Detector(run.sr,k);d.push(run.samples);
+var d=new Detector(run.sr,k,run.refr);d.push(run.samples);
 if(d.peaks.length===real)good.push(k);
 }
 if(!good.length){$('calTxt').textContent='Nenhum limiar deu '+real+' cliques. Grave de novo, mais perto da caneta e em lugar silencioso.';return}
@@ -634,6 +662,14 @@ if(b.dataset.arm==='1'){lsSet(CK,{});renderCad();$('sumT').classList.add('hide')
 b.dataset.arm='1';b.textContent='Toque de novo para apagar tudo';
 setTimeout(function(){b.dataset.arm='0';b.textContent='Apagar todos os dados da caderneta'},3000);
 });
+var ui=lsGet('sc_ui',{});
+if(ui.acc){$('acc').checked=true;document.body.classList.add('acc')}
+if(ui.beep===false)$('sBeep').checked=false;
+if(ui.voice===false)$('sVoice').checked=false;
+function saveUi(){lsSet('sc_ui',{acc:$('acc').checked,beep:$('sBeep').checked,voice:$('sVoice').checked})}
+$('acc').addEventListener('change',function(){document.body.classList.toggle('acc',$('acc').checked);saveUi();draw(det,!!live);renderCad()});
+$('sBeep').addEventListener('change',saveUi);
+$('sVoice').addEventListener('change',saveUi);
 setBig();renderStats();renderRem();renderCad();
 })();
 </script>
