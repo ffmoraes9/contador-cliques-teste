@@ -25,6 +25,10 @@ button.sec{width:100%;padding:11px;border-radius:10px;border:1px solid var(--bd)
 button.half{width:49%}
 .big{font-size:54px;font-weight:700;text-align:center;line-height:1.1;margin:6px 0}
 .big small{font-size:22px;color:var(--mut);font-weight:500}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.tile{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:8px 6px;text-align:center}
+.tl{font-size:12px;color:var(--mut)}
+.tv{font-size:17px;font-weight:700;line-height:1.3}
 .st{text-align:center;font-size:14px;color:var(--mut);min-height:21px}
 .ok{color:var(--ac)}.over{color:var(--wa)}
 canvas{width:100%;height:120px;display:block;background:var(--bg);border:1px solid var(--bd);border-radius:8px;margin-top:8px}
@@ -48,11 +52,12 @@ li{margin-bottom:8px}
 </head>
 <body>
 <div class="warn">Protótipo de teste. Não use para dosar. Confira sempre a dose no contador da caneta.</div>
-<h1>Contagem de cliques (teste)</h1>
-<p class="sub">Protótipo para avaliar se o som do clique pode ser contado. Não é um produto e não é aprovado por nenhuma empresa ou autoridade.</p>
+<h1>Cliques e caderneta (teste)</h1>
+<p class="sub">Protótipo para avaliar a contagem do clique pelo som e uma caderneta do paciente. Não é um produto e não é aprovado por nenhuma empresa ou autoridade. Os dados ficam só neste aparelho.</p>
 
 <div class="tabs" id="tabs">
 <button data-t="teste" class="on">Teste</button>
+<button data-t="caderneta">Caderneta</button>
 <button data-t="passos">Passo a passo</button>
 <button data-t="quadro">Quadro</button>
 <button data-t="lembrete">Lembrete</button>
@@ -72,7 +77,26 @@ li{margin-bottom:8px}
 
 <div class="card">
 <h2>2. Conte os cliques</h2>
-<div class="big" id="big">0 <small>/ 19</small></div>
+<svg viewBox="0 0 300 290" width="100%" role="img" aria-label="Caneta: janela da dose e seletor girando" style="display:block;margin:0 auto;max-width:420px">
+<rect x="50" y="6" width="200" height="74" rx="14" fill="var(--bg)" stroke="var(--bd)" stroke-width="3"/>
+<path d="M 64 43 L 78 35 L 78 51 Z" fill="var(--fg)"/>
+<text id="gw" x="206" y="58" text-anchor="end" font-size="46" font-weight="700" fill="var(--fg)">0</text>
+<text x="238" y="58" text-anchor="end" font-size="16" fill="var(--mut)">mg</text>
+<text x="150" y="96" text-anchor="middle" font-size="12" fill="var(--mut)">estimado pelo som</text>
+<circle cx="150" cy="190" r="84" fill="none" stroke="var(--bd)" stroke-width="10"/>
+<circle id="gp" cx="150" cy="190" r="84" fill="none" stroke="#378ADD" stroke-width="10" stroke-linecap="round" stroke-dasharray="0 528" transform="rotate(-90 150 190)"/>
+<g id="gm" transform="rotate(0 150 190)"><line x1="150" y1="98" x2="150" y2="118" stroke="#EF9F27" stroke-width="5" stroke-linecap="round"/></g>
+<circle cx="150" cy="190" r="68" fill="var(--card)" stroke="var(--bd)" stroke-width="3"/>
+<g id="gk" transform="rotate(0 150 190)"><line x1="150" y1="126" x2="150" y2="138" transform="rotate(0 150 190)" stroke="var(--mut)" stroke-width="3"/><line x1="150" y1="130" x2="150" y2="138" transform="rotate(10 150 190)" stroke="var(--mut)" stroke-width="2"/><line x1="150" y1="130" x2="150" y2="138" transform="rotate(20 150 190)" stroke="var(--mut)" stroke-width="2"/><line x1="150" y1="130" x2="150" y2="138" transform="rotate(30 150 190)" stroke="var(--mut)" stroke-width="2"/><line x1="150" y1="130" x2="150" y2="138" transform="rotate(40 150 190)" stroke="var(--mut)" stroke-width="2"/><line x1="150" y1="130" x2="150" y2="138" transform="rotate(50 150 190)" stroke="var(--mut)" stroke-width="2"/><line x1="150" y1="130" x2="150" y2="138" transform="rotate(60 150 190)" stroke="var(--mut)" stroke-width="2"/><line x1="150" y1="130" x2="150" y2="138" transform="rotate(70 150 190)" stroke="var(--mut)" stroke-width="2"/><line x1="150" y1="130" x2="150" y2="138" transform="rotate(80 150 190)" stroke="var(--mut)" stroke-width="2"/><line x1="150" y1="126" x2="150" y2="138" transform="rotate(90 150 190)" stroke="var(--mut)" stroke-width="3"/><line x1="150" y1="130" x2="150" y2="138" transform="rotate(100 150 190)" stroke="var(--mut)" stroke-width="2"/><line x1="150" y1="130" x2="150" y2="138" transform="rotate(110 150 190)" stroke="var(--mut)" stroke-width="2"/><line x1="150" y1="130" x2="150" y2="138" transform="rotate(120 150 190)" stroke="var(--mut)" stroke-width="2"/><line x1="150" y1="130" x2="150" y2="138" transform="rotate(130 150 190)" stroke="var(--mut)" stroke-width="2"/><line x1="150" y1="130" x2="150" y2="138" transform="rotate(140 150 190)" stroke="var(--mut)" stroke-width="2"/><line x1="150" y1="130" x2="150" y2="138" transform="rotate(150 150 190)" stroke="var(--mut)" stroke-width="2"/><line x1="150" y1="130" x2="150" y2="138" transform="rotate(160 150 190)" stroke="var(--mut)" stroke-width="2"/><line x1="150" y1="130" x2="150" y2="138" transform="rotate(170 150 190)" stroke="var(--mut)" stroke-width="2"/><line x1="150" y1="126" x2="150" y2="138" transform="rotate(180 150 190)" stroke="var(--mut)" stroke-width="3"/><line x1="150" y1="130" x2="150" y2="138" transform="rotate(190 150 190)" stroke="var(--mut)" stroke-width="2"/><line x1="150" y1="130" x2="150" y2="138" transform="rotate(200 150 190)" stroke="var(--mut)" stroke-width="2"/><line x1="150" y1="130" x2="150" y2="138" transform="rotate(210 150 190)" stroke="var(--mut)" stroke-width="2"/><line x1="150" y1="130" x2="150" y2="138" transform="rotate(220 150 190)" stroke="var(--mut)" stroke-width="2"/><line x1="150" y1="130" x2="150" y2="138" transform="rotate(230 150 190)" stroke="var(--mut)" stroke-width="2"/><line x1="150" y1="130" x2="150" y2="138" transform="rotate(240 150 190)" stroke="var(--mut)" stroke-width="2"/><line x1="150" y1="130" x2="150" y2="138" transform="rotate(250 150 190)" stroke="var(--mut)" stroke-width="2"/><line x1="150" y1="130" x2="150" y2="138" transform="rotate(260 150 190)" stroke="var(--mut)" stroke-width="2"/><line x1="150" y1="126" x2="150" y2="138" transform="rotate(270 150 190)" stroke="var(--mut)" stroke-width="3"/><line x1="150" y1="130" x2="150" y2="138" transform="rotate(280 150 190)" stroke="var(--mut)" stroke-width="2"/><line x1="150" y1="130" x2="150" y2="138" transform="rotate(290 150 190)" stroke="var(--mut)" stroke-width="2"/><line x1="150" y1="130" x2="150" y2="138" transform="rotate(300 150 190)" stroke="var(--mut)" stroke-width="2"/><line x1="150" y1="130" x2="150" y2="138" transform="rotate(310 150 190)" stroke="var(--mut)" stroke-width="2"/><line x1="150" y1="130" x2="150" y2="138" transform="rotate(320 150 190)" stroke="var(--mut)" stroke-width="2"/><line x1="150" y1="130" x2="150" y2="138" transform="rotate(330 150 190)" stroke="var(--mut)" stroke-width="2"/><line x1="150" y1="130" x2="150" y2="138" transform="rotate(340 150 190)" stroke="var(--mut)" stroke-width="2"/><line x1="150" y1="130" x2="150" y2="138" transform="rotate(350 150 190)" stroke="var(--mut)" stroke-width="2"/><line x1="150" y1="126" x2="150" y2="150" stroke="#378ADD" stroke-width="6" stroke-linecap="round"/></g>
+<text id="gn" x="150" y="198" text-anchor="middle" font-size="40" font-weight="700" fill="currentColor">0</text>
+<text id="gt" x="150" y="218" text-anchor="middle" font-size="13" fill="var(--mut)">de 19 cliques</text>
+</svg>
+<div class="tiles">
+<div class="tile"><div class="tl">Alvo</div><div class="tv" id="tA">0,25 mg</div></div>
+<div class="tile"><div class="tl">Cliques</div><div class="tv" id="tE">0</div></div>
+<div class="tile"><div class="tl">Situação</div><div class="tv" id="tS">Faltam 19</div></div>
+</div>
+<div class="note" style="text-align:center;margin-top:6px">Um giro completo do seletor equivale a 1 mg. A janela acima é só uma estimativa pelo som, não é o contador da caneta. Quem confirma a dose é o contador real.</div>
 <div class="st" id="status">Pronto.</div>
 <canvas id="cv" width="600" height="240"></canvas>
 <button class="act" id="btnLive">Microfone ao vivo: iniciar</button>
@@ -102,6 +126,69 @@ li{margin-bottom:8px}
 <button class="sec" id="btnCopy">Copiar resumo</button>
 <button class="sec" id="btnClear">Apagar registros</button>
 <textarea id="cpTxt" class="hide" style="width:100%;height:120px;margin-top:8px"></textarea>
+</div>
+</section>
+
+<section id="t-caderneta" class="hide">
+<div class="card"><h2>Próxima dose</h2><div id="nxt"></div></div>
+
+<div class="card">
+<h2>Peso</h2>
+<label for="wv">Peso (kg)</label>
+<input type="number" id="wv" step="0.1" min="20" max="400" inputmode="decimal">
+<label for="wd">Data</label>
+<input type="date" id="wd">
+<button class="act" id="wAdd">Registrar peso</button>
+<canvas id="wcv" width="600" height="240"></canvas>
+<div id="wlist" style="margin-top:8px"></div>
+</div>
+
+<div class="card">
+<h2>Glicemia</h2>
+<label for="gv">Valor (mg/dL)</label>
+<input type="number" id="gv" step="1" min="10" max="800" inputmode="numeric">
+<label for="gm">Momento</label>
+<select id="gm"><option>Jejum</option><option>Antes da refeição</option><option>2 h após a refeição</option><option>Outro</option></select>
+<label for="gd">Data</label>
+<input type="date" id="gd">
+<button class="act" id="gAdd">Registrar glicemia</button>
+<canvas id="gcv" width="600" height="240"></canvas>
+<div id="glist" style="margin-top:8px"></div>
+<div class="note">O app apenas guarda o valor. Não interpreta e não serve para decidir dose.</div>
+</div>
+
+<div class="card">
+<h2>Local da aplicação</h2>
+<div id="lastSite" class="note" style="margin-bottom:6px"></div>
+<label for="ls">Local de hoje</label>
+<select id="ls"><option>Abdômen direito</option><option>Abdômen esquerdo</option><option>Coxa direita</option><option>Coxa esquerda</option><option>Braço direito</option><option>Braço esquerdo</option></select>
+<label for="ld">Data</label>
+<input type="date" id="ld">
+<button class="act" id="lAdd">Registrar local</button>
+<div id="llist" style="margin-top:8px"></div>
+</div>
+
+<div class="card">
+<h2>Anotações para a consulta</h2>
+<label for="nt">Tipo</label>
+<select id="nt"><option>Pergunta para o médico</option><option>Observação</option><option>Sintoma que notei</option></select>
+<label for="nx">Texto</label>
+<textarea id="nx" style="width:100%;height:84px;padding:10px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--fg);font-size:16px"></textarea>
+<button class="act" id="nAdd">Salvar anotação</button>
+<div id="nlist" style="margin-top:8px"></div>
+</div>
+
+<div class="card">
+<h2>Efeitos adversos</h2>
+<div class="box bw">Notou algo diferente depois da aplicação? Fale com o seu médico ou farmacêutico. Para notificar um efeito adverso, use o canal de farmacovigilância da empresa ou o VigiMed (Anvisa). Em sintomas fortes, procure atendimento médico. Este app não envia nada a ninguém e uma anotação aqui não substitui a notificação.</div>
+</div>
+
+<div class="card">
+<h2>Resumo para mostrar ao médico</h2>
+<button class="act" id="sumB">Gerar resumo</button>
+<textarea id="sumT" class="hide" style="width:100%;height:220px;margin-top:8px;padding:10px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--fg);font-size:14px"></textarea>
+<button class="sec hide" id="sumC">Copiar resumo</button>
+<button class="sec" id="cadClear">Apagar todos os dados da caderneta</button>
 </div>
 </section>
 
@@ -174,7 +261,7 @@ var tabs=$('tabs');
 tabs.addEventListener('click',function(e){
 var b=e.target.closest('button');if(!b)return;
 [].forEach.call(tabs.children,function(x){x.classList.toggle('on',x===b)});
-['teste','passos','quadro','lembrete'].forEach(function(n){$('t-'+n).classList.toggle('hide',n!==b.dataset.t)});
+['teste','caderneta','passos','quadro','lembrete'].forEach(function(n){$('t-'+n).classList.toggle('hide',n!==b.dataset.t)});
 });
 
 function Detector(sr,k){
@@ -231,9 +318,22 @@ var det=null,run=null,live=null,counted=0,target=19,lastSaved=false;
 var doseSel=$('dose'),kIn=$('k');
 function curDose(){var o=doseSel.options[doseSel.selectedIndex];return {t:parseInt(o.value,10),mg:o.dataset.mg}}
 function setBig(){
-target=curDose().t;
-var cl=counted===target?'ok':(counted>target?'over':'');
-$('big').innerHTML='<span class="'+cl+'">'+counted+'</span> <small>/ '+target+'</small>';
+var d=curDose();target=d.t;
+var FULL=74.6;
+var col=counted===target?'#1D9E75':(counted>target?'#EF9F27':'#378ADD');
+var ang=Math.min(counted,FULL*1.0)/FULL*360;
+$('gk').setAttribute('transform','rotate('+ang+' 150 190)');
+$('gp').setAttribute('stroke-dasharray',(ang/360*528)+' 528');
+$('gp').setAttribute('stroke',col);$('gp').setAttribute('stroke-opacity',ang<1?0:1);
+$('gm').setAttribute('transform','rotate('+(Math.min(target,FULL)/FULL*360)+' 150 190)');
+var mg=Math.round(counted*0.0134*100)/100;
+$('gw').textContent=String(mg).replace('.',',');
+$('gn').textContent=counted;
+$('gn').setAttribute('fill',counted===target?'#1D9E75':(counted>target?'#EF9F27':'currentColor'));
+$('gt').textContent='de '+target+' cliques';
+$('tA').textContent=d.mg+' mg';
+$('tE').textContent=counted;
+$('tS').textContent=counted<target?('Faltam '+(target-counted)):(counted===target?'Chegou':('Passou '+(counted-target)));
 }
 doseSel.addEventListener('change',function(){setBig();$('real').value=curDose().t});
 kIn.addEventListener('input',function(){
@@ -414,6 +514,7 @@ var cls2=days>56?'bw':'bg';
 h+='<div class="box '+cls2+'">Caneta aberta há '+days+' dia(s). Prazo de uso: até 56 dias (8 semanas) depois de aberta.'+(days>56?' O prazo passou: confira a bula.':'')+'</div>';
 }
 o.innerHTML=h;
+if(typeof renderCad==='function')renderCad();
 }
 var rem=lsGet('sc_rem',{});
 if(rem.d1)$('d1').value=rem.d1;
@@ -421,7 +522,119 @@ if(rem.d2)$('d2').value=rem.d2;
 $('d1').addEventListener('change',renderRem);
 $('d2').addEventListener('change',renderRem);
 
-setBig();renderStats();renderRem();
+var CK='sc_cad';
+function cad(){var c=lsGet(CK,{});c.w=c.w||[];c.g=c.g||[];c.l=c.l||[];c.n=c.n||[];return c}
+function todayStr(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function fdd(s){var p=s.split('-');return p[2]+'/'+p[1]+'/'+p[0]}
+function num(v){return String(v).replace('.',',')}
+['wd','gd','ld'].forEach(function(id){$(id).value=todayStr()});
+
+function lineChart(id,pts){
+var c=$(id),g=c.getContext('2d'),W=c.width,H=c.height;
+g.clearRect(0,0,W,H);
+var st=getComputedStyle(document.body),fg=st.color,ac=st.getPropertyValue('--ac').trim()||'#0f6e56',mu=st.getPropertyValue('--mut').trim()||'#888';
+g.font='22px system-ui,sans-serif';g.fillStyle=mu;
+if(pts.length<2){g.fillText('Registre ao menos 2 valores para ver o gráfico.',16,H/2);return}
+var vs=pts.map(function(p){return p.v}),mn=Math.min.apply(null,vs),mx=Math.max.apply(null,vs);
+if(mx===mn){mx+=1;mn-=1}
+var pad=(mx-mn)*0.15;mn-=pad;mx+=pad;
+var L=70,R=16,T=16,B=36,pw=W-L-R,ph=H-T-B;
+function X(i){return L+i/(pts.length-1)*pw}
+function Y(v){return T+(1-(v-mn)/(mx-mn))*ph}
+g.strokeStyle=ac;g.lineWidth=3;g.beginPath();
+pts.forEach(function(p,i){if(i===0)g.moveTo(X(i),Y(p.v));else g.lineTo(X(i),Y(p.v))});g.stroke();
+g.fillStyle=ac;pts.forEach(function(p,i){g.beginPath();g.arc(X(i),Y(p.v),5,0,6.3);g.fill()});
+g.fillStyle=mu;
+g.fillText(num(Math.round(mx*10)/10),4,T+16);
+g.fillText(num(Math.round(mn*10)/10),4,T+ph);
+g.fillText(fdd(pts[0].d).slice(0,5),L,H-8);
+var lt=fdd(pts[pts.length-1].d).slice(0,5);g.fillText(lt,W-R-g.measureText(lt).width,H-8);
+}
+
+function rowsHtml(arr,key,fmt){
+if(!arr.length)return '<div class="note">Nenhum registro.</div>';
+var h='<table>';
+for(var i=arr.length-1,n=0;i>=0&&n<6;i--,n++){
+h+='<tr><td>'+fdd(arr[i].d)+'</td><td>'+fmt(arr[i])+'</td><td class="r"><button data-k="'+key+'" data-i="'+i+'" style="border:0;background:none;color:var(--er);font-size:14px;cursor:pointer">apagar</button></td></tr>';
+}
+return h+'</table>';
+}
+
+function nextDoseHtml(){
+var r=lsGet('sc_rem',{});
+if(!r.d1)return '<div class="note">Informe a data da 1ª aplicação na aba Lembrete.</div>';
+var d1=pd(r.d1),today=new Date();today.setHours(0,0,0,0);
+for(var w=0;w<9;w++){
+var d=new Date(d1.getFullYear(),d1.getMonth(),d1.getDate()+7*w);
+if(d>=today){
+var dose=w<4?'0,25 mg (19 cliques)':(w<8?'0,5 mg (37 cliques)':'1 mg (giro completo)');
+var days=Math.round((d-today)/86400000);
+return '<div style="font-size:18px;font-weight:600">'+fd(d)+(days===0?' (hoje)':' (em '+days+' dia'+(days>1?'s':'')+')')+'</div><div>Semana '+w+': '+dose+'</div><div class="note">Confira sempre a dose no contador. O médico define a dose de cada paciente.</div>';
+}
+}
+return '<div class="note">As 9 primeiras doses do esquema já passaram. Siga a orientação do seu médico.</div>';
+}
+
+function renderCad(){
+var c=cad();
+$('nxt').innerHTML=nextDoseHtml();
+lineChart('wcv',c.w.map(function(x){return {d:x.d,v:x.v}}));
+lineChart('gcv',c.g.map(function(x){return {d:x.d,v:x.v}}));
+$('wlist').innerHTML=rowsHtml(c.w,'w',function(x){return num(x.v)+' kg'});
+$('glist').innerHTML=rowsHtml(c.g,'g',function(x){return x.v+' mg/dL, '+esc(x.m)});
+$('llist').innerHTML=rowsHtml(c.l,'l',function(x){return esc(x.s)});
+$('nlist').innerHTML=rowsHtml(c.n,'n',function(x){return '<b>'+esc(x.t)+':</b> '+esc(x.x)});
+$('lastSite').textContent=c.l.length?'Última aplicação: '+c.l[c.l.length-1].s+' ('+fdd(c.l[c.l.length-1].d)+'). Alterne o local a cada aplicação.':'Alterne o local a cada aplicação (abdômen, coxa ou braço).';
+}
+function addTo(k,obj){
+var c=cad();c[k].push(obj);
+c[k].sort(function(a,b){return a.d<b.d?-1:(a.d>b.d?1:0)});
+lsSet(CK,c);renderCad();
+}
+$('wAdd').addEventListener('click',function(){
+var v=parseFloat($('wv').value);
+if(!v||v<20||v>400||!$('wd').value){return}
+addTo('w',{d:$('wd').value,v:Math.round(v*10)/10});$('wv').value='';
+});
+$('gAdd').addEventListener('click',function(){
+var v=parseInt($('gv').value,10);
+if(!v||v<10||v>800||!$('gd').value){return}
+addTo('g',{d:$('gd').value,v:v,m:$('gm').value});$('gv').value='';
+});
+$('lAdd').addEventListener('click',function(){
+if(!$('ld').value)return;
+addTo('l',{d:$('ld').value,s:$('ls').value});
+});
+$('nAdd').addEventListener('click',function(){
+var x=$('nx').value.trim();if(!x)return;
+addTo('n',{d:todayStr(),t:$('nt').value,x:x});$('nx').value='';
+});
+$('t-caderneta').addEventListener('click',function(e){
+var b=e.target.closest('button[data-k]');if(!b)return;
+var c=cad(),k=b.dataset.k,i=parseInt(b.dataset.i,10);
+c[k].splice(i,1);lsSet(CK,c);renderCad();
+});
+$('sumB').addEventListener('click',function(){
+var c=cad(),t='Resumo da caderneta (anotado pelo paciente, sem interpretação)\n';
+t+='\nPeso:\n';c.w.forEach(function(x){t+=fdd(x.d)+': '+num(x.v)+' kg\n'});if(!c.w.length)t+='sem registros\n';
+t+='\nGlicemia:\n';c.g.forEach(function(x){t+=fdd(x.d)+': '+x.v+' mg/dL ('+x.m+')\n'});if(!c.g.length)t+='sem registros\n';
+t+='\nLocais de aplicação:\n';c.l.forEach(function(x){t+=fdd(x.d)+': '+x.s+'\n'});if(!c.l.length)t+='sem registros\n';
+t+='\nAnotações:\n';c.n.forEach(function(x){t+=fdd(x.d)+' ['+x.t+'] '+x.x+'\n'});if(!c.n.length)t+='sem registros\n';
+$('sumT').value=t;$('sumT').classList.remove('hide');$('sumC').classList.remove('hide');
+});
+$('sumC').addEventListener('click',function(){
+var ta=$('sumT'),ok=false;
+try{navigator.clipboard.writeText(ta.value).then(function(){$('sumC').textContent='Copiado'},function(){ta.select()});ok=true}catch(e){}
+if(!ok)ta.select();
+});
+$('cadClear').addEventListener('click',function(){
+var b=$('cadClear');
+if(b.dataset.arm==='1'){lsSet(CK,{});renderCad();$('sumT').classList.add('hide');$('sumC').classList.add('hide');b.textContent='Apagar todos os dados da caderneta';b.dataset.arm='0';return}
+b.dataset.arm='1';b.textContent='Toque de novo para apagar tudo';
+setTimeout(function(){b.dataset.arm='0';b.textContent='Apagar todos os dados da caderneta'},3000);
+});
+setBig();renderStats();renderRem();renderCad();
 })();
 </script>
 </body>
